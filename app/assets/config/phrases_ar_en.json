@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "events": {
+    "system_ready": {
+      "en": "VisionAssist is ready.",
+      "ar": "مساعد الرؤية جاهز."
+    },
+    "model_missing": {
+      "en": "The detector model is not installed. Import a verified Colab artifact.",
+      "ar": "نموذج الكشف غير مثبت. استورد حزمة معتمدة من كولاب."
+    },
+    "critical_obstacle": {
+      "en": "Critical obstacle nearby.",
+      "ar": "تحذير، عائق قريب جدًا."
+    },
+    "obstacle_warning": {
+      "en": "Obstacle nearby.",
+      "ar": "يوجد عائق قريب."
+    },
+    "person_recognized": {
+      "en": "This is {name_en}.",
+      "ar": "هذا {name_ar}."
+    },
+    "object_recognized": {
+      "en": "This is your {name_en}.",
+      "ar": "هذا {name_ar} الخاص بك."
+    },
+    "class_detected": {
+      "en": "{label} ahead.",
+      "ar": "{label_ar} أمامك."
+    },
+    "class_detected": {
+      "en": "{label} ahead.",
+      "ar": "{label_ar} أمامك."
+    },
+    "model_unavailable": {
+      "en": "The AI model is unavailable.",
+      "ar": "نموذج الذكاء الاصطناعي غير متاح."
+    },
+    "camera_unavailable": {
+      "en": "Camera unavailable. Check permission and try again.",
+      "ar": "الكاميرا غير متاحة. تحقق من الإذن وحاول مرة أخرى."
+    },
+    "device_link_lost": {
+      "en": "The mock device link was lost.",
+      "ar": "انقطع اتصال محاكاة الجهاز."
+    },
+    "arabic_voice_missing": {
+      "en": "Arabic speech is unavailable. Install an Arabic voice in device settings.",
+      "ar": "الصوت العربي غير متاح. ثبّت صوتًا عربيًا من إعدادات الجهاز."
+    }
+  },
+  "classes": {
+    "person": {"en": "person", "ar": "شخص"},
+    "chair": {"en": "chair", "ar": "كرسي"},
+    "bottle": {"en": "bottle", "ar": "زجاجة"},
+    "stairs": {"en": "stairs", "ar": "سلالم"},
+    "door": {"en": "door", "ar": "باب"},
+    "curb": {"en": "curb", "ar": "رصيف"}
+  }
+}
