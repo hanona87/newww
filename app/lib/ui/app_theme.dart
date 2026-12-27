@@ -48,10 +48,11 @@ class AppGradients {
 
 const double _kRadius = 24;
 
-OutlineInputBorder _inputBorder(Color color, double width) => OutlineInputBorder(
-  borderRadius: BorderRadius.circular(_kRadius),
-  borderSide: BorderSide(color: color, width: width),
-);
+OutlineInputBorder _inputBorder(Color color, double width) =>
+    OutlineInputBorder(
+      borderRadius: BorderRadius.circular(_kRadius),
+      borderSide: BorderSide(color: color, width: width),
+    );
 
 /// Builds the shared theme. High contrast keeps solid, maximally legible
 /// colours instead of the soft lavender surfaces.
@@ -311,7 +312,6 @@ class AppSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: padding,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(_kRadius),
@@ -323,34 +323,41 @@ class AppSectionCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (title != null) ...[
-            Row(
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 19, color: AppColors.violet),
-                  const SizedBox(width: 9),
-                ],
-                Expanded(
-                  child: Text(
-                    title!,
-                    style: const TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textDark,
-                      letterSpacing: -0.2,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(_kRadius),
+        child: Padding(
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null) ...[
+                Row(
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 19, color: AppColors.violet),
+                      const SizedBox(width: 9),
+                    ],
+                    Expanded(
+                      child: Text(
+                        title!,
+                        style: const TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textDark,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                     ),
-                  ),
+                    ?trailing,
+                  ],
                 ),
-                ?trailing,
+                const SizedBox(height: 16),
               ],
-            ),
-            const SizedBox(height: 16),
-          ],
-          child,
-        ],
+              child,
+            ],
+          ),
+        ),
       ),
     );
   }

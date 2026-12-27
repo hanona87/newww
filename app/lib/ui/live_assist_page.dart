@@ -132,7 +132,7 @@ class _LiveAssistPageState extends State<LiveAssistPage>
       }
       final controller = CameraController(
         cameras.first,
-        ResolutionPreset.medium,
+        ResolutionPreset.low,
         enableAudio: false,
       );
       await controller.initialize();
@@ -189,7 +189,7 @@ class _LiveAssistPageState extends State<LiveAssistPage>
       _status = AppStrings(widget.settings.languageCode).modelReady;
     });
     _scheduledFrame = 0;
-    _assistTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+    _assistTimer = Timer.periodic(const Duration(milliseconds: 300), (_) {
       _scheduledFrame++;
       if (_scheduledFrame % widget.settings.processEveryNthFrame == 0) {
         unawaited(_analyzeCurrentFrame());
@@ -202,7 +202,8 @@ class _LiveAssistPageState extends State<LiveAssistPage>
     try {
       var replace = false;
       if (_modelAvailable) {
-        replace = await showDialog<bool>(
+        replace =
+            await showDialog<bool>(
               context: context,
               builder: (context) => AlertDialog(
                 title: Text(
@@ -261,6 +262,9 @@ class _LiveAssistPageState extends State<LiveAssistPage>
     final stopwatch = Stopwatch()..start();
     try {
       final bytes = await source.captureFrame();
+      // Let the camera/UI pipeline publish the capture result before the
+      // synchronous image/model work starts.
+      await Future<void>.delayed(Duration.zero);
       final results = detector.detect(
         bytes,
         onImageSize: (width, height) {
@@ -307,7 +311,9 @@ class _LiveAssistPageState extends State<LiveAssistPage>
     if (entities.isEmpty || embeddings.isEmpty) return const [];
     final image = img.decodeImage(frameBytes);
     if (image == null) {
-      throw const FormatException('Captured image could not be decoded for matching.');
+      throw const FormatException(
+        'Captured image could not be decoded for matching.',
+      );
     }
     final modelId = embedder.modelId;
     final matcher = GalleryMatcher(

@@ -29,10 +29,6 @@
       "en": "{label} ahead.",
       "ar": "{label_ar} أمامك."
     },
-    "class_detected": {
-      "en": "{label} ahead.",
-      "ar": "{label_ar} أمامك."
-    },
     "model_unavailable": {
       "en": "The AI model is unavailable.",
       "ar": "نموذج الذكاء الاصطناعي غير متاح."
@@ -51,11 +47,325 @@
     }
   },
   "classes": {
-    "person": {"en": "person", "ar": "شخص"},
-    "chair": {"en": "chair", "ar": "كرسي"},
-    "bottle": {"en": "bottle", "ar": "زجاجة"},
-    "stairs": {"en": "stairs", "ar": "سلالم"},
-    "door": {"en": "door", "ar": "باب"},
-    "curb": {"en": "curb", "ar": "رصيف"}
+    "person": {
+      "en": "Person",
+      "ar": "شخص"
+    },
+    "bicycle": {
+      "en": "Bicycle",
+      "ar": "دراجة"
+    },
+    "car": {
+      "en": "Car",
+      "ar": "سيارة"
+    },
+    "motorcycle": {
+      "en": "Motorcycle",
+      "ar": "دراجة نارية"
+    },
+    "airplane": {
+      "en": "Airplane",
+      "ar": "طائرة"
+    },
+    "bus": {
+      "en": "Bus",
+      "ar": "حافلة"
+    },
+    "train": {
+      "en": "Train",
+      "ar": "قطار"
+    },
+    "truck": {
+      "en": "Truck",
+      "ar": "شاحنة"
+    },
+    "boat": {
+      "en": "Boat",
+      "ar": "قارب"
+    },
+    "traffic light": {
+      "en": "Traffic Light",
+      "ar": "إشارة مرور"
+    },
+    "fire hydrant": {
+      "en": "Fire Hydrant",
+      "ar": "صنبور إطفاء"
+    },
+    "stop sign": {
+      "en": "Stop Sign",
+      "ar": "علامة توقف"
+    },
+    "parking meter": {
+      "en": "Parking Meter",
+      "ar": "عداد موقف"
+    },
+    "bench": {
+      "en": "Bench",
+      "ar": "مقعد"
+    },
+    "bird": {
+      "en": "Bird",
+      "ar": "طائر"
+    },
+    "cat": {
+      "en": "Cat",
+      "ar": "قطة"
+    },
+    "dog": {
+      "en": "Dog",
+      "ar": "كلب"
+    },
+    "horse": {
+      "en": "Horse",
+      "ar": "حصان"
+    },
+    "sheep": {
+      "en": "Sheep",
+      "ar": "خروف"
+    },
+    "cow": {
+      "en": "Cow",
+      "ar": "بقرة"
+    },
+    "elephant": {
+      "en": "Elephant",
+      "ar": "فيل"
+    },
+    "bear": {
+      "en": "Bear",
+      "ar": "دب"
+    },
+    "zebra": {
+      "en": "Zebra",
+      "ar": "حمار وحشي"
+    },
+    "giraffe": {
+      "en": "Giraffe",
+      "ar": "زرافة"
+    },
+    "backpack": {
+      "en": "Backpack",
+      "ar": "حقيبة ظهر"
+    },
+    "umbrella": {
+      "en": "Umbrella",
+      "ar": "مظلة"
+    },
+    "handbag": {
+      "en": "Handbag",
+      "ar": "حقيبة يد"
+    },
+    "tie": {
+      "en": "Tie",
+      "ar": "ربطة عنق"
+    },
+    "suitcase": {
+      "en": "Suitcase",
+      "ar": "حقيبة سفر"
+    },
+    "frisbee": {
+      "en": "Frisbee",
+      "ar": "طبق طائر"
+    },
+    "skis": {
+      "en": "Skis",
+      "ar": "زلاجات"
+    },
+    "snowboard": {
+      "en": "Snowboard",
+      "ar": "لوح تزلج ثلجي"
+    },
+    "sports ball": {
+      "en": "Sports Ball",
+      "ar": "كرة رياضية"
+    },
+    "kite": {
+      "en": "Kite",
+      "ar": "طائرة ورقية"
+    },
+    "baseball bat": {
+      "en": "Baseball Bat",
+      "ar": "مضرب بيسبول"
+    },
+    "baseball glove": {
+      "en": "Baseball Glove",
+      "ar": "قفاز بيسبول"
+    },
+    "skateboard": {
+      "en": "Skateboard",
+      "ar": "لوح تزلج"
+    },
+    "surfboard": {
+      "en": "Surfboard",
+      "ar": "لوح ركوب أمواج"
+    },
+    "tennis racket": {
+      "en": "Tennis Racket",
+      "ar": "مضرب تنس"
+    },
+    "bottle": {
+      "en": "Bottle",
+      "ar": "زجاجة"
+    },
+    "wine glass": {
+      "en": "Wine Glass",
+      "ar": "كأس نبيذ"
+    },
+    "cup": {
+      "en": "Cup",
+      "ar": "كوب"
+    },
+    "fork": {
+      "en": "Fork",
+      "ar": "شوكة"
+    },
+    "knife": {
+      "en": "Knife",
+      "ar": "سكين"
+    },
+    "spoon": {
+      "en": "Spoon",
+      "ar": "ملعقة"
+    },
+    "bowl": {
+      "en": "Bowl",
+      "ar": "وعاء"
+    },
+    "banana": {
+      "en": "Banana",
+      "ar": "موز"
+    },
+    "apple": {
+      "en": "Apple",
+      "ar": "تفاحة"
+    },
+    "sandwich": {
+      "en": "Sandwich",
+      "ar": "شطيرة"
+    },
+    "orange": {
+      "en": "Orange",
+      "ar": "برتقالة"
+    },
+    "broccoli": {
+      "en": "Broccoli",
+      "ar": "بروكلي"
+    },
+    "carrot": {
+      "en": "Carrot",
+      "ar": "جزر"
+    },
+    "hot dog": {
+      "en": "Hot Dog",
+      "ar": "هوت دوج"
+    },
+    "pizza": {
+      "en": "Pizza",
+      "ar": "بيتزا"
+    },
+    "donut": {
+      "en": "Donut",
+      "ar": "دونات"
+    },
+    "cake": {
+      "en": "Cake",
+      "ar": "كيكة"
+    },
+    "chair": {
+      "en": "Chair",
+      "ar": "كرسي"
+    },
+    "couch": {
+      "en": "Couch",
+      "ar": "أريكة"
+    },
+    "potted plant": {
+      "en": "Potted Plant",
+      "ar": "نبتة مزروعة"
+    },
+    "bed": {
+      "en": "Bed",
+      "ar": "سرير"
+    },
+    "dining table": {
+      "en": "Dining Table",
+      "ar": "طاولة طعام"
+    },
+    "toilet": {
+      "en": "Toilet",
+      "ar": "مرحاض"
+    },
+    "tv": {
+      "en": "TV",
+      "ar": "تلفاز"
+    },
+    "laptop": {
+      "en": "Laptop",
+      "ar": "حاسوب محمول"
+    },
+    "mouse": {
+      "en": "Mouse",
+      "ar": "فأرة"
+    },
+    "remote": {
+      "en": "Remote",
+      "ar": "ريموت"
+    },
+    "keyboard": {
+      "en": "Keyboard",
+      "ar": "لوحة مفاتيح"
+    },
+    "cell phone": {
+      "en": "Cell Phone",
+      "ar": "هاتف محمول"
+    },
+    "microwave": {
+      "en": "Microwave",
+      "ar": "ميكروويف"
+    },
+    "oven": {
+      "en": "Oven",
+      "ar": "فرن"
+    },
+    "toaster": {
+      "en": "Toaster",
+      "ar": "محمصة"
+    },
+    "sink": {
+      "en": "Sink",
+      "ar": "حوض"
+    },
+    "refrigerator": {
+      "en": "Refrigerator",
+      "ar": "ثلاجة"
+    },
+    "book": {
+      "en": "Book",
+      "ar": "كتاب"
+    },
+    "clock": {
+      "en": "Clock",
+      "ar": "ساعة"
+    },
+    "vase": {
+      "en": "Vase",
+      "ar": "مزهرية"
+    },
+    "scissors": {
+      "en": "Scissors",
+      "ar": "مقص"
+    },
+    "teddy bear": {
+      "en": "Teddy Bear",
+      "ar": "دب تيدي"
+    },
+    "hair drier": {
+      "en": "Hair Drier",
+      "ar": "مجفف شعر"
+    },
+    "toothbrush": {
+      "en": "Toothbrush",
+      "ar": "فرشاة أسنان"
+    }
   }
 }

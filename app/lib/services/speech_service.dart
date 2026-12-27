@@ -50,9 +50,42 @@ class FlutterSpeechService implements SpeechService {
 
   @override
   Future<void> configure(AppSettings settings) async {
+    await _engine.setVolume(1.0);
     await _engine.setSpeechRate(settings.speechRate);
     await _engine.setPitch(settings.speechPitch);
+    try {
+      await _engine.setQueueMode(1);
+    } on PlatformException {
+      // Queue flushing is unavailable on some platforms.
+    } on MissingPluginException {
+      // Queue flushing is unavailable on some platforms.
+    }
+    await _selectBestVoice(settings.languageCode);
     await _engine.awaitSpeakCompletion(true);
+  }
+
+  Future<void> _selectBestVoice(String languageCode) async {
+    final locale = languageCode == 'ar' ? 'ar' : 'en';
+    try {
+      final voices = await _engine.getVoices;
+      if (voices is! List) return;
+      for (final voice in voices) {
+        if (voice is! Map) continue;
+        final voiceLocale = (voice['locale'] ?? '').toString().toLowerCase();
+        if (!voiceLocale.startsWith(locale)) continue;
+        final name = voice['name']?.toString();
+        if (name == null || name.isEmpty) continue;
+        await _engine.setVoice({
+          'name': name,
+          'locale': voice['locale'].toString(),
+        });
+        return;
+      }
+    } on PlatformException {
+      // Voice selection is optional; the platform default is used.
+    } on MissingPluginException {
+      // Voice selection is unavailable on this platform.
+    }
   }
 
   @override

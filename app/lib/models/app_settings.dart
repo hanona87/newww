@@ -15,7 +15,7 @@ class AppSettings {
     this.criticalDistanceCm = 30,
     this.vibrationIntensity = 80,
     this.speechDebounceMs = 2500,
-    this.processEveryNthFrame = 3,
+    this.processEveryNthFrame = 2,
     this.clearPathSpeech = false,
     this.activityLoggingEnabled = true,
   });

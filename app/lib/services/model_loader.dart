@@ -45,13 +45,21 @@ class LoadedDetector {
     if (_input.type != TensorType.float32) {
       throw StateError('Only float32 detector inputs are supported.');
     }
-    if (_input.shape.length != 4 ||
-        _input.shape.first != 1 ||
-        _input.shape[1] != inputSize ||
-        _input.shape[2] != inputSize ||
-        _input.shape[3] != 3) {
+    final isNhwc =
+        _input.shape.length == 4 &&
+        _input.shape.first == 1 &&
+        _input.shape[1] == inputSize &&
+        _input.shape[2] == inputSize &&
+        _input.shape[3] == 3;
+    final isNchw =
+        _input.shape.length == 4 &&
+        _input.shape.first == 1 &&
+        _input.shape[1] == 3 &&
+        _input.shape[2] == inputSize &&
+        _input.shape[3] == inputSize;
+    if (!isNhwc && !isNchw) {
       throw StateError(
-        'Expected NHWC detector input [1,$inputSize,$inputSize,3]; got ${_input.shape}.',
+        'Expected NCHW [1,3,$inputSize,$inputSize] or NHWC [1,$inputSize,$inputSize,3]; got ${_input.shape}.',
       );
     }
     if (_output.shape.length != 3 || _output.shape.first != 1) {
@@ -171,10 +179,10 @@ class LoadedDetector {
       );
     }
     return nonMaxSuppression(
-      candidates,
-      iouThreshold: nmsIou,
-      maxDetections: maxDetections,
-    )
+          candidates,
+          iouThreshold: nmsIou,
+          maxDetections: maxDetections,
+        )
         .map(
           (candidate) => Detection(
             label: classNames[candidate.classId],
@@ -315,11 +323,6 @@ class ModelLoader {
         rawContract is! Map<String, dynamic>) {
       throw const FormatException(
         'The local detector manifest is incomplete or invalid.',
-      );
-    }
-    if (layout != 'NHWC') {
-      throw const FormatException(
-        'This app build currently requires an NHWC model input.',
       );
     }
     final contract = LetterboxContract.fromJson(rawContract);
