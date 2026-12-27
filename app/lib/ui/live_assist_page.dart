@@ -1,12 +1,17 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:tesseract_ocr/ocr_engine_config.dart';
+import 'package:tesseract_ocr/tesseract_ocr.dart';
 
 import '../ai/gallery_matcher.dart';
 import '../ai/frame_source.dart';
+import '../features/device/camera/esp32_cam_source.dart';
 import '../features/recognition/detection/detection_overlay.dart';
 import '../models/app_settings.dart';
 import '../models/gallery_entry.dart';
@@ -21,11 +26,13 @@ class LiveAssistPage extends StatefulWidget {
   const LiveAssistPage({
     required this.services,
     required this.settings,
+    required this.onSettingsChanged,
     super.key,
   });
 
   final AppServices services;
   final AppSettings settings;
+  final Future<void> Function(AppSettings) onSettingsChanged;
 
   @override
   State<LiveAssistPage> createState() => _LiveAssistPageState();
@@ -34,6 +41,11 @@ class LiveAssistPage extends StatefulWidget {
 class _LiveAssistPageState extends State<LiveAssistPage>
     with WidgetsBindingObserver {
   CameraController? _camera;
+  Esp32CamSource? _esp32Source;
+  StreamSubscription<Uint8List>? _esp32FrameSubscription;
+  Uint8List? _esp32Preview;
+  late final TextEditingController _esp32UrlController;
+  late final TextEditingController _esp32FocalController;
   FrameSource? _frameSource;
   LoadedDetector? _detector;
   StreamSubscription<DeviceTelemetry>? _telemetrySubscription;
@@ -52,10 +64,18 @@ class _LiveAssistPageState extends State<LiveAssistPage>
   bool _linkLostAnnounced = false;
   int _scheduledFrame = 0;
   int? _lastInferenceMilliseconds;
+  String _ocrText = '';
+  Map<String, String> _detectionMeasurements = const {};
 
   @override
   void initState() {
     super.initState();
+    _esp32UrlController = TextEditingController(
+      text: widget.settings.esp32CamUrl,
+    );
+    _esp32FocalController = TextEditingController(
+      text: widget.settings.esp32FocalPixels.toString(),
+    );
     WidgetsBinding.instance.addObserver(this);
     _decisionEngine = _createDecisionEngine(widget.settings);
     _telemetrySubscription = widget.services.deviceBridge.telemetry().listen(
@@ -164,8 +184,57 @@ class _LiveAssistPageState extends State<LiveAssistPage>
     await widget.services.speech.speak(phrase, widget.settings.languageCode);
   }
 
+  Future<void> _startEsp32Camera() async {
+    if (_isStarting || _frameSource != null) return;
+    final uri = Uri.tryParse(_esp32UrlController.text.trim());
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      if (mounted) setState(() => _status = 'Enter a valid ESP32 stream URL.');
+      return;
+    }
+    final focal = int.tryParse(_esp32FocalController.text.trim());
+    if (focal == null || focal < 100) {
+      if (mounted) {
+        setState(() => _status = 'Focal length must be at least 100 pixels.');
+      }
+      return;
+    }
+    await widget.onSettingsChanged(
+      widget.settings.copyWith(
+        esp32CamUrl: uri.toString(),
+        esp32FocalPixels: focal,
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _isStarting = true;
+      _status = 'Connecting to ESP32-CAM…';
+    });
+    try {
+      final source = Esp32CamSource(uri);
+      await source.start();
+      if (!mounted) {
+        await source.stop();
+        return;
+      }
+      _esp32Source = source;
+      _frameSource = source;
+      _esp32FrameSubscription = source.frames.listen((frame) {
+        if (mounted) setState(() => _esp32Preview = frame);
+      });
+      final firstFrame = await source.captureFrame();
+      setState(() {
+        _status = 'ESP32-CAM connected.';
+        _esp32Preview = firstFrame;
+      });
+    } on Object catch (error) {
+      if (mounted) setState(() => _status = 'ESP32-CAM unavailable: $error');
+    } finally {
+      if (mounted) setState(() => _isStarting = false);
+    }
+  }
+
   Future<void> _startAssist() async {
-    if (_camera == null || _assistTimer != null) return;
+    if (_frameSource == null || _assistTimer != null) return;
     try {
       _detector ??= await widget.services.modelLoader.load();
     } on FlutterError catch (error) {
@@ -272,6 +341,10 @@ class _LiveAssistPageState extends State<LiveAssistPage>
         },
       );
       final identities = await _recognizeDetections(bytes, results);
+      _updateMeasurements(results);
+      if (_scheduledFrame % 4 == 0) {
+        unawaited(_runOcr(bytes));
+      }
       stopwatch.stop();
       if (!mounted) return;
       setState(() {
@@ -297,6 +370,77 @@ class _LiveAssistPageState extends State<LiveAssistPage>
       if (mounted) setState(() => _status = 'Device error: ${error.message}');
     } finally {
       _isProcessing = false;
+    }
+  }
+
+  void _updateMeasurements(List<Detection> detections) {
+    if (_frameSize == null) return;
+    const referenceHeightsCm = <String, double>{
+      'person': 170,
+      'chair': 90,
+      'door': 200,
+      'car': 150,
+      'bus': 300,
+      'truck': 300,
+      'bicycle': 110,
+      'motorcycle': 110,
+      'bottle': 25,
+      'cup': 10,
+      'laptop': 25,
+      'tv': 60,
+      'suitcase': 60,
+    };
+    final measurements = <String, String>{};
+    for (final detection in detections) {
+      final knownHeight = referenceHeightsCm[detection.label.toLowerCase()];
+      final boxWidth = (detection.right - detection.left).clamp(
+        0,
+        _frameSize!.width,
+      );
+      final boxHeight = (detection.bottom - detection.top).clamp(
+        0,
+        _frameSize!.height,
+      );
+      if (knownHeight == null || boxHeight <= 0) continue;
+      final distanceCm =
+          knownHeight * widget.settings.esp32FocalPixels / boxHeight;
+      if (!distanceCm.isFinite) continue;
+      final estimatedWidthCm =
+          boxWidth * distanceCm / widget.settings.esp32FocalPixels;
+      final estimatedHeightCm =
+          boxHeight * distanceCm / widget.settings.esp32FocalPixels;
+      measurements[detection.label] =
+          '${distanceCm.toStringAsFixed(0)} cm · '
+          '${estimatedWidthCm.toStringAsFixed(0)}×'
+          '${estimatedHeightCm.toStringAsFixed(0)} cm';
+    }
+    if (mounted) setState(() => _detectionMeasurements = measurements);
+  }
+
+  Future<void> _runOcr(Uint8List bytes) async {
+    try {
+      final directory = await getTemporaryDirectory();
+      final file = File(
+        '${directory.path}/visionassist_ocr_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      final language = widget.settings.languageCode == 'ar'
+          ? 'ara+eng'
+          : 'eng+ara';
+      final text = await TesseractOcr.extractText(
+        file.path,
+        config: OCRConfig(
+          language: language,
+          engine: OCREngine.tesseract,
+          options: const {TesseractConfig.pageSegMode: '6'},
+        ),
+      );
+      await file.delete();
+      final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (mounted) setState(() => _ocrText = clean);
+    } on Object {
+      // OCR is optional; detection remains available if platform tessdata or
+      // native OCR initialization is unavailable.
     }
   }
 
@@ -472,6 +616,10 @@ class _LiveAssistPageState extends State<LiveAssistPage>
   Future<void> _stopCamera() async {
     _stopAssist();
     final source = _frameSource;
+    await _esp32FrameSubscription?.cancel();
+    _esp32FrameSubscription = null;
+    _esp32Source = null;
+    _esp32Preview = null;
     _camera = null;
     _frameSource = null;
     await source?.stop();
@@ -490,6 +638,9 @@ class _LiveAssistPageState extends State<LiveAssistPage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _assistTimer?.cancel();
+    _esp32FrameSubscription?.cancel();
+    _esp32UrlController.dispose();
+    _esp32FocalController.dispose();
     _telemetrySubscription?.cancel();
     _connectionSubscription?.cancel();
     final source = _frameSource;
@@ -546,11 +697,29 @@ class _LiveAssistPageState extends State<LiveAssistPage>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Phone camera preview. ESP32-CAM FrameSource is not connected.',
+                'Phone camera or ESP32-CAM MJPEG stream.',
                 style: const TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 12.5,
                   height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _esp32UrlController,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: 'ESP32-CAM MJPEG URL',
+                  hintText: 'http://192.168.4.1:81/stream',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _esp32FocalController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Camera focal length (pixels)',
+                  helperText: 'Used only for approximate measurements; calibrate for accurate dimensions.',
                 ),
               ),
               const SizedBox(height: 12),
@@ -565,6 +734,28 @@ class _LiveAssistPageState extends State<LiveAssistPage>
                             sourceSize: _frameSize!,
                             boxes: _overlayBoxes(),
                             child: CameraPreview(camera),
+                          ),
+                  ),
+                )
+              else if (_esp32Preview != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: _detections.isEmpty || _frameSize == null
+                        ? Image.memory(
+                            _esp32Preview!,
+                            fit: BoxFit.contain,
+                            gaplessPlayback: true,
+                          )
+                        : DetectionOverlay(
+                            sourceSize: _frameSize!,
+                            boxes: _overlayBoxes(),
+                            child: Image.memory(
+                              _esp32Preview!,
+                              fit: BoxFit.contain,
+                              gaplessPlayback: true,
+                            ),
                           ),
                   ),
                 )
@@ -605,11 +796,22 @@ class _LiveAssistPageState extends State<LiveAssistPage>
                   label: Text(strings.replaceModel),
                 ),
               const SizedBox(height: 14),
-              if (camera == null)
-                GradientButton(
-                  label: strings.cameraStart,
-                  icon: Icons.camera_alt_rounded,
-                  onPressed: _isStarting ? null : _startCamera,
+              if (camera == null && _esp32Source == null)
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    GradientButton(
+                      label: strings.cameraStart,
+                      icon: Icons.camera_alt_rounded,
+                      onPressed: _isStarting ? null : _startCamera,
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _isStarting ? null : _startEsp32Camera,
+                      icon: const Icon(Icons.wifi_tethering_rounded),
+                      label: const Text('Connect ESP32-CAM'),
+                    ),
+                  ],
                 )
               else
                 Wrap(
@@ -645,6 +847,15 @@ class _LiveAssistPageState extends State<LiveAssistPage>
                 Semantics(
                   liveRegion: true,
                   child: StatusPill(message: _status!),
+                ),
+              ],
+              if (_ocrText.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.text_fields_rounded),
+                  title: const Text('OCR text'),
+                  subtitle: Text(_ocrText),
                 ),
               ],
               if (_lastAnnouncement != null) ...[
@@ -699,7 +910,8 @@ class _LiveAssistPageState extends State<LiveAssistPage>
                     leading: const Icon(Icons.center_focus_strong),
                     title: Text(detection.label),
                     subtitle: Text(
-                      '${(detection.confidence * 100).toStringAsFixed(1)}%',
+                      '${(detection.confidence * 100).toStringAsFixed(1)}%'
+                      '${_detectionMeasurements[detection.label] == null ? '' : ' · ${_detectionMeasurements[detection.label]}'}',
                     ),
                   ),
               ],

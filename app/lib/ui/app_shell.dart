@@ -105,7 +105,11 @@ class _AppShellState extends State<AppShell> {
       strings.settings,
     ];
     final pages = [
-      LiveAssistPage(services: widget.services, settings: settings),
+      LiveAssistPage(
+        services: widget.services,
+        settings: settings,
+        onSettingsChanged: widget.onSettingsChanged,
+      ),
       EnrollmentPage(
         repository: widget.services.gallery,
         speech: widget.services.speech,
@@ -251,7 +255,9 @@ class _AppNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? Colors.white : Colors.white.withValues(alpha: 0.55);
+    final color = selected
+        ? Colors.white
+        : Colors.white.withValues(alpha: 0.55);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),

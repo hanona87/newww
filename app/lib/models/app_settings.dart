@@ -18,6 +18,8 @@ class AppSettings {
     this.processEveryNthFrame = 2,
     this.clearPathSpeech = false,
     this.activityLoggingEnabled = true,
+    this.esp32CamUrl = 'http://192.168.4.1:81/stream',
+    this.esp32FocalPixels = 500,
   });
 
   final String languageCode;
@@ -36,6 +38,8 @@ class AppSettings {
   final int processEveryNthFrame;
   final bool clearPathSpeech;
   final bool activityLoggingEnabled;
+  final String esp32CamUrl;
+  final int esp32FocalPixels;
 
   AppSettings copyWith({
     String? languageCode,
@@ -54,6 +58,8 @@ class AppSettings {
     int? processEveryNthFrame,
     bool? clearPathSpeech,
     bool? activityLoggingEnabled,
+    String? esp32CamUrl,
+    int? esp32FocalPixels,
   }) => AppSettings(
     languageCode: languageCode ?? this.languageCode,
     onboardingComplete: onboardingComplete ?? this.onboardingComplete,
@@ -72,6 +78,8 @@ class AppSettings {
     clearPathSpeech: clearPathSpeech ?? this.clearPathSpeech,
     activityLoggingEnabled:
         activityLoggingEnabled ?? this.activityLoggingEnabled,
+    esp32CamUrl: esp32CamUrl ?? this.esp32CamUrl,
+    esp32FocalPixels: esp32FocalPixels ?? this.esp32FocalPixels,
   );
 
   Map<String, Object> toJson() => {
@@ -91,6 +99,8 @@ class AppSettings {
     'processEveryNthFrame': processEveryNthFrame,
     'clearPathSpeech': clearPathSpeech,
     'activityLoggingEnabled': activityLoggingEnabled,
+    'esp32CamUrl': esp32CamUrl,
+    'esp32FocalPixels': esp32FocalPixels,
   };
 
   String encode() => jsonEncode(toJson());
@@ -135,6 +145,9 @@ class AppSettings {
       activityLoggingEnabled:
           json['activityLoggingEnabled'] as bool? ??
           defaults.activityLoggingEnabled,
+      esp32CamUrl: json['esp32CamUrl'] as String? ?? defaults.esp32CamUrl,
+      esp32FocalPixels:
+          json['esp32FocalPixels'] as int? ?? defaults.esp32FocalPixels,
     );
   }
 }
