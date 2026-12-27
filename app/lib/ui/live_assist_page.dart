@@ -65,6 +65,8 @@ class _LiveAssistPageState extends State<LiveAssistPage>
   int _scheduledFrame = 0;
   int? _lastInferenceMilliseconds;
   String _ocrText = '';
+  bool _ocrRunning = false;
+  int _esp32OcrFrame = 0;
   Map<String, String> _detectionMeasurements = const {};
 
   @override
@@ -220,6 +222,10 @@ class _LiveAssistPageState extends State<LiveAssistPage>
       _frameSource = source;
       _esp32FrameSubscription = source.frames.listen((frame) {
         if (mounted) setState(() => _esp32Preview = frame);
+        _esp32OcrFrame++;
+        if (_esp32OcrFrame % 20 == 0 && !_ocrRunning) {
+          unawaited(_runOcr(frame));
+        }
       });
       final firstFrame = await source.captureFrame();
       setState(() {
@@ -342,9 +348,6 @@ class _LiveAssistPageState extends State<LiveAssistPage>
       );
       final identities = await _recognizeDetections(bytes, results);
       _updateMeasurements(results);
-      if (_scheduledFrame % 4 == 0) {
-        unawaited(_runOcr(bytes));
-      }
       stopwatch.stop();
       if (!mounted) return;
       setState(() {
@@ -418,9 +421,12 @@ class _LiveAssistPageState extends State<LiveAssistPage>
   }
 
   Future<void> _runOcr(Uint8List bytes) async {
+    if (_ocrRunning) return;
+    _ocrRunning = true;
+    File? file;
     try {
       final directory = await getTemporaryDirectory();
-      final file = File(
+      file = File(
         '${directory.path}/visionassist_ocr_${DateTime.now().millisecondsSinceEpoch}.jpg',
       );
       await file.writeAsBytes(bytes, flush: true);
@@ -432,15 +438,22 @@ class _LiveAssistPageState extends State<LiveAssistPage>
         config: OCRConfig(
           language: language,
           engine: OCREngine.tesseract,
-          options: const {TesseractConfig.pageSegMode: '6'},
+          options: const {TesseractConfig.pageSegMode: '11'},
         ),
       );
-      await file.delete();
       final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (mounted) setState(() => _ocrText = clean);
-    } on Object {
-      // OCR is optional; detection remains available if platform tessdata or
-      // native OCR initialization is unavailable.
+      if (mounted && clean.isNotEmpty) setState(() => _ocrText = clean);
+    } on Object catch (error) {
+      if (mounted) setState(() => _status = 'OCR unavailable: $error');
+    } finally {
+      if (file != null) {
+        try {
+          await file.delete();
+        } on Object {
+          // Temporary OCR cleanup failure should not affect recognition.
+        }
+      }
+      _ocrRunning = false;
     }
   }
 

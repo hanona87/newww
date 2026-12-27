@@ -18,7 +18,7 @@ class AppSettings {
     this.processEveryNthFrame = 2,
     this.clearPathSpeech = false,
     this.activityLoggingEnabled = true,
-    this.esp32CamUrl = 'http://192.168.4.1:81/stream',
+    this.esp32CamUrl = 'http://192.168.4.1/stream',
     this.esp32FocalPixels = 500,
   });
 
