@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "status": "ready",
+  "model_asset": "assets/models/best.tflite",
+  "sha256": "b9f7439ab0aab7c0587a3b84af0e7c0853d01191e1a04fbc02e213c2957f04e4",
+  "input_size": 640,
+  "layout": "NCHW",
+  "class_names": [
+    "Person",
+    "Bicycle",
+    "Car",
+    "Motorcycle",
+    "Bus",
+    "Truck",
+    "Stop sign",
+    "Chair",
+    "Couch",
+    "Laptop",
+    "TV"
+  ],
+  "class_names_ar": [
+    "\u0634\u062e\u0635",
+    "\u062f\u0631\u0627\u062c\u0629",
+    "\u0633\u064a\u0627\u0631\u0629",
+    "\u062f\u0631\u0627\u062c\u0629 \u0646\u0627\u0631\u064a\u0629",
+    "\u062d\u0627\u0641\u0644\u0629",
+    "\u0634\u0627\u062d\u0646\u0629",
+    "\u0639\u0644\u0627\u0645\u0629 \u062a\u0648\u0642\u0641",
+    "\u0643\u0631\u0633\u064a",
+    "\u0623\u0631\u064a\u0643\u0629",
+    "\u062d\u0627\u0633\u0648\u0628 \u0645\u062d\u0645\u0648\u0644",
+    "\u062a\u0644\u0641\u0627\u0632"
+  ],
+  "confidence_threshold": 0.35,
+  "nms_iou": 0.45,
+  "max_detections": 20,
+  "letterbox_contract": {
+    "version": 2,
+    "imgsz": 640,
+    "stride": 32,
+    "pad_value": 114,
+    "scaleup": true,
+    "auto": false,
+    "center": true,
+    "color_order": "RGB",
+    "normalize": "convert uint8 to float32 and divide by 255 before model input; confirm export metadata",
+    "input_tensor": "float32; ONNX commonly NCHW [1,3,640,640], TFLite commonly NHWC [1,640,640,3]; parity input metadata is authoritative",
+    "resize": "Ultralytics LetterBox fixed square (rect=False), scale_fill=False; record actual gain/padding and use identical coordinates",
+    "box_remapping": "undo padding and resize gain, then clip to original image bounds",
+    "nms": {
+      "applied_by_export": false,
+      "app_iou_threshold": 0.45,
+      "warning": "Confirm export graph; apply NMS exactly once."
+    }
+  },
+  "phrases": {
+    "events": {
+      "person_ahead": {
+        "en": "Person ahead.",
+        "ar": "\u064a\u0648\u062c\u062f \u0634\u062e\u0635 \u0623\u0645\u0627\u0645\u0643."
+      },
+      "person_recognized": {
+        "en": "This is {name_en}.",
+        "ar": "\u0647\u0630\u0627 {name_ar}."
+      },
+      "unknown_person": {
+        "en": "Unknown person.",
+        "ar": "\u0634\u062e\u0635 \u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641."
+      },
+      "chair_ahead": {
+        "en": "Chair ahead.",
+        "ar": "\u0643\u0631\u0633\u064a \u0623\u0645\u0627\u0645\u0643."
+      },
+      "stairs_ahead": {
+        "en": "Stairs ahead.",
+        "ar": "\u0633\u0644\u0627\u0644\u0645 \u0623\u0645\u0627\u0645\u0643."
+      },
+      "curb_ahead": {
+        "en": "Curb ahead.",
+        "ar": "\u0631\u0635\u064a\u0641 \u0645\u0631\u062a\u0641\u0639 \u0623\u0645\u0627\u0645\u0643."
+      },
+      "door_ahead": {
+        "en": "Door ahead.",
+        "ar": "\u0628\u0627\u0628 \u0623\u0645\u0627\u0645\u0643."
+      },
+      "vehicle_detected": {
+        "en": "Vehicle detected.",
+        "ar": "\u062a\u0645 \u0631\u0635\u062f \u0645\u0631\u0643\u0628\u0629."
+      },
+      "bicycle_detected": {
+        "en": "Bicycle detected.",
+        "ar": "\u062a\u0645 \u0631\u0635\u062f \u062f\u0631\u0627\u062c\u0629."
+      },
+      "crossing_ahead": {
+        "en": "Pedestrian crossing ahead.",
+        "ar": "\u0645\u0645\u0631 \u0645\u0634\u0627\u0629 \u0623\u0645\u0627\u0645\u0643."
+      },
+      "obstacle_nearby": {
+        "en": "Obstacle nearby.",
+        "ar": "\u064a\u0648\u062c\u062f \u0639\u0627\u0626\u0642 \u0642\u0631\u064a\u0628."
+      },
+      "object_recognized": {
+        "en": "{object} detected.",
+        "ar": "\u062a\u0645 \u0631\u0635\u062f {object_ar}."
+      },
+      "custom_object_recognized": {
+        "en": "This is your {name_en}.",
+        "ar": "\u0647\u0630\u0647 {name_ar}."
+      },
+      "unknown_object": {
+        "en": "Unknown object.",
+        "ar": "\u062c\u0633\u0645 \u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641."
+      },
+      "low_confidence": {
+        "en": "Low confidence.",
+        "ar": "\u062f\u0631\u062c\u0629 \u0627\u0644\u062b\u0642\u0629 \u0645\u0646\u062e\u0641\u0636\u0629."
+      },
+      "camera_unavailable": {
+        "en": "Camera unavailable.",
+        "ar": "\u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d\u0629."
+      },
+      "ai_model_unavailable": {
+        "en": "AI model unavailable.",
+        "ar": "\u0646\u0645\u0648\u0630\u062c \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d."
+      },
+      "bluetooth_disconnected": {
+        "en": "Bluetooth disconnected.",
+        "ar": "\u0627\u062a\u0635\u0627\u0644 \u0627\u0644\u0628\u0644\u0648\u062a\u0648\u062b \u063a\u064a\u0631 \u0645\u062a\u0627\u062d."
+      },
+      "sensor_warning": {
+        "en": "Distance sensor warning.",
+        "ar": "\u062a\u062d\u0630\u064a\u0631 \u0645\u0646 \u0645\u0633\u062a\u0634\u0639\u0631 \u0627\u0644\u0645\u0633\u0627\u0641\u0629."
+      },
+      "system_ready": {
+        "en": "System ready.",
+        "ar": "\u0627\u0644\u0646\u0638\u0627\u0645 \u062c\u0627\u0647\u0632."
+      },
+      "class_detected": {
+        "en": "{label} ahead.",
+        "ar": "{label_ar} \u0623\u0645\u0627\u0645\u0643."
+      }
+    },
+    "classes": {
+      "person": {
+        "en": "Person",
+        "ar": "\u0634\u062e\u0635"
+      },
+      "bicycle": {
+        "en": "Bicycle",
+        "ar": "\u062f\u0631\u0627\u062c\u0629"
+      },
+      "car": {
+        "en": "Car",
+        "ar": "\u0633\u064a\u0627\u0631\u0629"
+      },
+      "motorcycle": {
+        "en": "Motorcycle",
+        "ar": "\u062f\u0631\u0627\u062c\u0629 \u0646\u0627\u0631\u064a\u0629"
+      },
+      "bus": {
+        "en": "Bus",
+        "ar": "\u062d\u0627\u0641\u0644\u0629"
+      },
+      "truck": {
+        "en": "Truck",
+        "ar": "\u0634\u0627\u062d\u0646\u0629"
+      },
+      "stop sign": {
+        "en": "Stop sign",
+        "ar": "\u0639\u0644\u0627\u0645\u0629 \u062a\u0648\u0642\u0641"
+      },
+      "chair": {
+        "en": "Chair",
+        "ar": "\u0643\u0631\u0633\u064a"
+      },
+      "couch": {
+        "en": "Couch",
+        "ar": "\u0623\u0631\u064a\u0643\u0629"
+      },
+      "laptop": {
+        "en": "Laptop",
+        "ar": "\u062d\u0627\u0633\u0648\u0628 \u0645\u062d\u0645\u0648\u0644"
+      },
+      "tv": {
+        "en": "TV",
+        "ar": "\u062a\u0644\u0641\u0627\u0632"
+      }
+    }
+  },
+  "source_model_version": "v4_5c5b0b9f_62e5fbacf0ae",
+  "source_parity": "PASS"
+}

@@ -52,6 +52,11 @@ recognition is operational.
 
 ## Hardware boundary
 
-The deployed composition root uses `MockDeviceBridge`. A real HC-05 transport, ESP32-CAM stream, STM32 vibration commands, and device latency measurements are not implemented or tested without the physical boards. Web builds remain in mock mode because browsers do not provide the HC-05 Bluetooth SPP transport.
+The deployed composition root uses `MockDeviceBridge`. The ESP32-CAM MJPEG
+adapter is implemented and selectable in Live Assist under Settings → Camera
+source, but has not been run against hardware. A real HC-05 transport, STM32
+vibration commands, and device latency measurements are not implemented or
+tested without the physical boards. Web builds remain in mock mode because
+browsers do not provide the HC-05 Bluetooth SPP transport.
 
 See [../docs/DEVICE_PROTOCOL.md](../docs/DEVICE_PROTOCOL.md) for the mock protocol contract.
